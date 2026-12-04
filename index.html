@@ -4,6 +4,15 @@
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="description" content="이터널 리턴 아디나를 주인공으로 한 5레인 천체 점성술 2D 디펜스 팬게임. 해·달·별 컨정션과 장비 제작, 챌린지·캠페인·보스 러시를 웹에서 바로 플레이하세요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AdinaDefense | 루미아 천체 디펜스" />
+    <meta property="og:description" content="해·달·별 천체 배열과 컨정션으로 루미아 섬을 지키는 아디나 2D 디펜스 웹 팬게임 (PC · 가로 화면 권장)" />
+    <meta property="og:image" content="./og-thumbnail.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AdinaDefense | 루미아 천체 디펜스" />
+    <meta name="twitter:description" content="이터널 리턴 아디나 천체 점성술 2D 디펜스 팬게임 — 챌린지 · 30단계 캠페인 · 보스 러시 · 오늘의 점괘" />
+    <meta name="twitter:image" content="./og-thumbnail.png" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1024'/%3E%3Cpath d='M32 8l6 18 18 6-18 6-6 18-6-18-18-6 18-6z' fill='%23f5d887'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%237b5cff'/%3E%3C/svg%3E" />
     <title>AdinaDefense | 루미아 천체 디펜스</title>
     <style>
@@ -23,19 +32,34 @@
         -webkit-user-select: none;
       }
 
-      #stage-wrapper {
+      #app-shell {
         position: fixed;
         inset: 0;
         display: flex;
+        flex-direction: column;
+        background: radial-gradient(circle at 50% 42%, #0e1630 0%, #060914 75%);
+        overflow: hidden;
+      }
+
+      #stage-wrapper {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        display: flex;
         align-items: center;
         justify-content: center;
-        background: radial-gradient(circle at 50% 42%, #0e1630 0%, #060914 75%);
+        overflow: hidden;
       }
 
       #unity-fullscreen-container {
         position: relative;
+        aspect-ratio: 16 / 9;
         width: min(100vw, calc(100vh * 16 / 9));
         height: min(100vh, calc(100vw * 9 / 16));
+        max-width: 100%;
+        max-height: 100%;
+        flex-shrink: 0;
         background: #060914;
         box-shadow: 0 0 48px rgba(0, 0, 0, 0.72);
         overflow: hidden;
@@ -43,8 +67,11 @@
 
       #unity-fullscreen-container:fullscreen,
       #unity-fullscreen-container:-webkit-full-screen {
-        width: 100vw;
-        height: 100vh;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        aspect-ratio: auto;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -61,8 +88,11 @@
 
       #unity-fullscreen-container:fullscreen #unity-canvas,
       #unity-fullscreen-container:-webkit-full-screen #unity-canvas {
+        aspect-ratio: 16 / 9;
         width: min(100vw, calc(100vh * 16 / 9));
         height: min(100vh, calc(100vw * 9 / 16));
+        max-width: 100%;
+        max-height: 100%;
       }
 
       #unity-loading-container {
@@ -73,9 +103,11 @@
         align-items: center;
         justify-content: center;
         gap: 14px;
+        padding: 24px;
         background: radial-gradient(circle at 50% 40%, #161b3a 0%, #070b18 80%);
         color: #f4e6ff;
         z-index: 10;
+        text-align: center;
       }
 
       .loading-title {
@@ -94,7 +126,7 @@
       }
 
       .progress-track {
-        width: min(360px, 68%);
+        width: min(380px, 72%);
         height: 10px;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.12);
@@ -113,33 +145,75 @@
       #loading-percent {
         font-size: 13px;
         color: #c8d6f0;
-        opacity: 0.85;
+        opacity: 0.88;
       }
 
-      #fullscreen-toggle {
-        position: absolute;
-        right: 10px;
-        bottom: 10px;
-        z-index: 5;
-        width: 34px;
-        height: 34px;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        border-radius: 6px;
-        background: rgba(8, 12, 26, 0.58);
-        color: #eef4ff;
-        cursor: pointer;
+      #loading-tip {
+        margin-top: 8px;
+        max-width: min(560px, 86%);
+        padding: 9px 16px;
+        border-radius: 8px;
+        background: rgba(16, 22, 46, 0.78);
+        border: 1px solid rgba(176, 150, 255, 0.32);
+        font-size: clamp(12px, 1.2vw, 14px);
+        line-height: 1.5;
+        color: #e6ecff;
+      }
+
+      /* 하단 미니 바 */
+      #bottom-mini-bar {
+        flex: 0 0 38px;
+        height: 38px;
+        width: 100%;
         display: flex;
         align-items: center;
-        justify-content: center;
-        opacity: 0.22;
-        transition: opacity 0.2s ease, background 0.2s ease;
-        padding: 0;
+        justify-content: space-between;
+        padding: 0 14px;
+        background: rgba(8, 12, 24, 0.94);
+        border-top: 1px solid rgba(154, 178, 232, 0.18);
+        color: #b8c6e4;
+        font-size: 12px;
+        z-index: 15;
       }
 
-      #fullscreen-toggle:hover,
-      #fullscreen-toggle:focus-visible {
-        opacity: 0.92;
-        background: rgba(24, 34, 68, 0.88);
+      .mini-bar-brand {
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #e9d9a8;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mini-bar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .mini-bar-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 26px;
+        padding: 0 11px;
+        border-radius: 5px;
+        border: 1px solid rgba(188, 206, 255, 0.25);
+        background: rgba(24, 32, 58, 0.88);
+        color: #eef4ff;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      .mini-bar-btn:hover,
+      .mini-bar-btn:focus-visible {
+        background: rgba(54, 68, 118, 0.95);
+        border-color: rgba(245, 216, 135, 0.65);
+        outline: none;
       }
 
       #unity-warning {
@@ -154,42 +228,337 @@
         border-radius: 6px;
         overflow: hidden;
       }
+
+      /* 모바일 세로 화면 차단 오버레이 */
+      #portrait-blocker-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9500;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 28px;
+        background: rgba(4, 7, 16, 0.94);
+        color: #f4f7ff;
+        text-align: center;
+      }
+
+      #portrait-blocker-overlay.visible {
+        display: flex;
+      }
+
+      .portrait-icon-wrap {
+        width: 78px;
+        height: 78px;
+        border-radius: 18px;
+        background: rgba(110, 84, 214, 0.22);
+        border: 1.5px solid rgba(245, 216, 135, 0.65);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: rotatePhoneHint 2.2s ease-in-out infinite;
+      }
+
+      @keyframes rotatePhoneHint {
+        0%, 20% { transform: rotate(0deg); }
+        55%, 80% { transform: rotate(-90deg); }
+        100% { transform: rotate(0deg); }
+      }
+
+      .portrait-title {
+        font-size: 20px;
+        font-weight: 800;
+        color: #f6df8f;
+      }
+
+      .portrait-desc {
+        max-width: 340px;
+        font-size: 15px;
+        line-height: 1.6;
+        color: #dbe6ff;
+      }
+
+      /* 승리/신기록 유튜브 임베드 오버레이 */
+      #adina-yt-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(4, 6, 14, 0.86);
+      }
+
+      #adina-yt-overlay.visible {
+        display: flex;
+      }
+
+      .yt-modal-box {
+        width: min(860px, 92vw);
+        background: #0c1020;
+        border: 2px solid #f5d887;
+        border-radius: 12px;
+        padding: 16px;
+        color: #ffffff;
+        box-shadow: 0 18px 54px rgba(0, 0, 0, 0.78);
+      }
+
+      .yt-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      #adina-yt-title {
+        font-size: 17px;
+        font-weight: 800;
+        color: #f5d887;
+      }
+
+      #adina-yt-close {
+        background: #8b2c38;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      #adina-yt-close:hover {
+        background: #a83746;
+      }
+
+      #adina-yt-iframe {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: none;
+        border-radius: 8px;
+        background: #000000;
+      }
     </style>
   </head>
   <body>
-    <div id="stage-wrapper">
-      <div id="unity-fullscreen-container">
-        <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="app-shell">
+      <div id="stage-wrapper">
+        <div id="unity-fullscreen-container">
+          <canvas id="unity-canvas" tabindex="-1"></canvas>
 
-        <div id="unity-loading-container">
-          <div class="loading-title">ADINA DEFENSE</div>
-          <div class="loading-subtitle">루미아 천체 디펜스 로딩 중...</div>
-          <div class="progress-track">
-            <div id="unity-progress-bar-full"></div>
+          <div id="unity-loading-container">
+            <div class="loading-title">ADINA DEFENSE</div>
+            <div class="loading-subtitle">루미아 천체 디펜스 로딩 중...</div>
+            <div class="progress-track">
+              <div id="unity-progress-bar-full"></div>
+            </div>
+            <div id="loading-percent">0%</div>
+            <div id="loading-tip">TIP: 로딩 중...</div>
           </div>
-          <div id="loading-percent">0%</div>
+
+          <div id="unity-warning"></div>
         </div>
+      </div>
 
-        <button id="fullscreen-toggle" type="button" title="전체화면 전환 (Fullscreen)" aria-label="전체화면 전환">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="5,2 2,2 2,5"></polyline>
-            <polyline points="11,2 14,2 14,5"></polyline>
-            <polyline points="14,11 14,14 11,14"></polyline>
-            <polyline points="2,11 2,14 5,14"></polyline>
-          </svg>
-        </button>
+      <footer id="bottom-mini-bar" aria-label="게임 도구 모음">
+        <span class="mini-bar-brand">ADINA DEFENSE · 루미아 천체 디펜스</span>
+        <div class="mini-bar-actions">
+          <button id="fullscreen-toggle" class="mini-bar-btn" type="button" title="전체화면 전환">전체화면</button>
+          <button id="patchnotes-toggle" class="mini-bar-btn" type="button" title="인게임 패치노트 열기">패치노트</button>
+          <a
+            id="feedback-link"
+            class="mini-bar-btn"
+            href="https://forms.gle/REPLACE_WITH_FEEDBACK_FORM_ID"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="버그 및 피드백 제보 (새 탭)"
+          >버그·피드백 제보</a>
+        </div>
+      </footer>
+    </div>
 
-        <div id="unity-warning"></div>
+    <!-- 모바일 세로 화면 차단 오버레이 -->
+    <div id="portrait-blocker-overlay" role="dialog" aria-modal="true" aria-label="가로 화면 권장 안내">
+      <div class="portrait-icon-wrap" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#f5d887" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+          <line x1="12" y1="18" x2="12.01" y2="18"></line>
+        </svg>
+      </div>
+      <div class="portrait-title">가로 화면 전환 필요</div>
+      <div class="portrait-desc">
+        가로 화면 또는 PC 환경 플레이를 권장합니다.<br />
+        기기를 가로로 회전해 주세요.
+      </div>
+    </div>
+
+    <!-- 승리/신기록 유튜브 임베드 오버레이 -->
+    <div id="adina-yt-overlay" role="dialog" aria-modal="true" aria-label="승리 영상 오버레이">
+      <div class="yt-modal-box">
+        <div class="yt-modal-header">
+          <span id="adina-yt-title">ADINA VICTORY!</span>
+          <button id="adina-yt-close" type="button">[닫기]</button>
+        </div>
+        <iframe
+          id="adina-yt-iframe"
+          src="about:blank"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
       </div>
     </div>
 
     <script>
+      const stageWrapper = document.querySelector("#stage-wrapper");
       const canvas = document.querySelector("#unity-canvas");
       const fullscreenContainer = document.querySelector("#unity-fullscreen-container");
       const loadingContainer = document.querySelector("#unity-loading-container");
       const progressBarFull = document.querySelector("#unity-progress-bar-full");
       const loadingPercent = document.querySelector("#loading-percent");
+      const loadingTipEl = document.querySelector("#loading-tip");
       const fullscreenButton = document.querySelector("#fullscreen-toggle");
+      const patchNotesButton = document.querySelector("#patchnotes-toggle");
+      const portraitBlocker = document.querySelector("#portrait-blocker-overlay");
+      const ytOverlay = document.querySelector("#adina-yt-overlay");
+      const ytTitle = document.querySelector("#adina-yt-title");
+      const ytIframe = document.querySelector("#adina-yt-iframe");
+      const ytCloseBtn = document.querySelector("#adina-yt-close");
+
+      let activeUnityInstance = null;
+
+      // 1) 우클릭 기본 컨텍스트 메뉴 차단 (우클릭 이동 조작 간섭 방지)
+      fullscreenContainer.addEventListener("contextmenu", (e) => e.preventDefault());
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      // 2) 로딩 화면 랜덤 팁 5종
+      const LOADING_TIPS = [
+        "TIP: 같은 천체 2개가 나란히 놓이면 쿨타임을 무시하는 컨정션(해[Q] / 달[W] / 별[E])이 발동됩니다!",
+        "TIP: [R] 키로 1번 활성 천체와 예비 천체를 0.1초 만에 교체해 원하는 컨정션을 조합해 보세요.",
+        "TIP: 적이 방어선 2.6타일 이내로 다가오면 아디나가 자동으로 평타를 발사하며, 좌클릭으로 집중 타겟을 지정할 수 있습니다.",
+        "TIP: 챌린지 Hard 모드에서는 컨정션 발동 시 다음 재장전 대기시간이 0.8초(최대 2중첩) 단축됩니다!",
+        "TIP: 전투 중 [B] 키로 장비 제작소를 열어 영웅 → 전설 → 초월 장비를 완성하고 [F]/[G] 협동 궁극기를 활용해 보세요."
+      ];
+      let tipIndex = Math.floor(Math.random() * LOADING_TIPS.length);
+      function showNextLoadingTip() {
+        if (!loadingTipEl) return;
+        loadingTipEl.textContent = LOADING_TIPS[tipIndex % LOADING_TIPS.length];
+        tipIndex = (tipIndex + 1) % LOADING_TIPS.length;
+      }
+      showNextLoadingTip();
+      const loadingTipInterval = setInterval(showNextLoadingTip, 3500);
+
+      // 3) 16:9 캔버스 비율 동기화 및 모바일 세로 화면 차단 감지
+      const TARGET_ASPECT = 16 / 9;
+
+      function updatePortraitBlocker() {
+        const vw = window.innerWidth || document.documentElement.clientWidth || 1;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 1;
+        const isCoarsePointer =
+          (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+          "ontouchstart" in window ||
+          navigator.maxTouchPoints > 0;
+        const isPortraitNarrow = vh > vw && (isCoarsePointer || vw <= 760);
+        portraitBlocker.classList.toggle("visible", isPortraitNarrow);
+      }
+
+      function syncStageLayout() {
+        const isFullscreen =
+          document.fullscreenElement === fullscreenContainer ||
+          document.webkitFullscreenElement === fullscreenContainer;
+
+        const availW = Math.max(
+          1,
+          isFullscreen
+            ? fullscreenContainer.clientWidth || window.innerWidth
+            : stageWrapper.clientWidth || window.innerWidth
+        );
+        const availH = Math.max(
+          1,
+          isFullscreen
+            ? fullscreenContainer.clientHeight || window.innerHeight
+            : stageWrapper.clientHeight || window.innerHeight
+        );
+
+        let fitW;
+        let fitH;
+        if (availW / availH > TARGET_ASPECT) {
+          fitH = Math.floor(availH);
+          fitW = Math.floor(fitH * TARGET_ASPECT);
+        } else {
+          fitW = Math.floor(availW);
+          fitH = Math.floor(fitW / TARGET_ASPECT);
+        }
+
+        if (isFullscreen) {
+          fullscreenContainer.style.width = "";
+          fullscreenContainer.style.height = "";
+          canvas.style.width = fitW + "px";
+          canvas.style.height = fitH + "px";
+        } else {
+          fullscreenContainer.style.width = fitW + "px";
+          fullscreenContainer.style.height = fitH + "px";
+          canvas.style.width = "100%";
+          canvas.style.height = "100%";
+        }
+
+        updatePortraitBlocker();
+      }
+
+      syncStageLayout();
+      window.addEventListener("resize", syncStageLayout);
+      window.addEventListener("orientationchange", syncStageLayout);
+      document.addEventListener("fullscreenchange", syncStageLayout);
+      document.addEventListener("webkitfullscreenchange", syncStageLayout);
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(syncStageLayout).observe(stageWrapper);
+      }
+
+      // 4) 브라우저 탭 전환 시 자동 일시정지 (GameManager.OnBrowserVisibilityHidden)
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && activeUnityInstance) {
+          try {
+            activeUnityInstance.SendMessage("GameManager", "OnBrowserVisibilityHidden");
+          } catch (e) {}
+        }
+      });
+
+      // 5) 유튜브 오버레이 DOM 브리지 (YouTubeOverlay.jslib 연동)
+      window.AdinaYouTubeOverlay = {
+        show: function (videoId, title) {
+          if (!videoId) return;
+          ytTitle.textContent = title || "ADINA VICTORY!";
+          ytIframe.src =
+            "https://www.youtube.com/embed/" +
+            encodeURIComponent(videoId) +
+            "?autoplay=1&rel=0";
+          ytOverlay.classList.add("visible");
+        },
+        hide: function () {
+          ytOverlay.classList.remove("visible");
+          ytIframe.src = "about:blank";
+        }
+      };
+
+      ytCloseBtn.addEventListener("click", () => window.AdinaYouTubeOverlay.hide());
+      ytOverlay.addEventListener("click", (e) => {
+        if (e.target === ytOverlay) {
+          window.AdinaYouTubeOverlay.hide();
+        }
+      });
+
+      // 6) 하단 미니 바 [패치노트] 버튼 브리지
+      patchNotesButton.addEventListener("click", () => {
+        if (activeUnityInstance) {
+          try {
+            activeUnityInstance.SendMessage("PatchNotesPanelUI", "OpenPatchNotesFromBrowser");
+          } catch (e) {}
+        }
+      });
 
       function unityShowBanner(msg, type) {
         const warningBanner = document.querySelector("#unity-warning");
@@ -224,7 +593,8 @@
         fullscreenElementID: "unity-fullscreen-container",
         companyName: "DefaultCompany",
         productName: "AdinaDefense",
-        productVersion: "1.0",
+        productVersion: "0.9.0",
+        matchWebGLToCanvasSize: true,
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         showBanner: unityShowBanner,
       };
@@ -238,10 +608,13 @@
           loadingPercent.textContent = pct + "%";
           if (progress >= 1) {
             loadingContainer.style.display = "none";
+            clearInterval(loadingTipInterval);
           }
         })
           .then((unityInstance) => {
+            activeUnityInstance = unityInstance;
             loadingContainer.style.display = "none";
+            clearInterval(loadingTipInterval);
             fullscreenButton.onclick = () => {
               if (document.fullscreenElement) {
                 document.exitFullscreen().catch(() => {});
@@ -251,6 +624,7 @@
             };
           })
           .catch((message) => {
+            clearInterval(loadingTipInterval);
             unityShowBanner(String(message), "error");
           });
       };
