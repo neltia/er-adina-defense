@@ -369,7 +369,6 @@
         <span class="mini-bar-brand">ADINA DEFENSE · 루미아 천체 디펜스</span>
         <div class="mini-bar-actions">
           <button id="fullscreen-toggle" class="mini-bar-btn" type="button" title="전체화면 전환">전체화면</button>
-          <button id="patchnotes-toggle" class="mini-bar-btn" type="button" title="인게임 패치노트 열기">패치노트</button>
           <a
             id="feedback-link"
             class="mini-bar-btn"
@@ -551,14 +550,16 @@
         }
       });
 
-      // 6) 하단 미니 바 [패치노트] 버튼 브리지
-      patchNotesButton.addEventListener("click", () => {
-        if (activeUnityInstance) {
-          try {
-            activeUnityInstance.SendMessage("PatchNotesPanelUI", "OpenPatchNotesFromBrowser");
-          } catch (e) {}
-        }
-      });
+      // 6) 하단 미니 바 [패치노트] 버튼 브리지 (버튼 임시 제거 상태에서는 null 가드)
+      if (patchNotesButton) {
+        patchNotesButton.addEventListener("click", () => {
+          if (activeUnityInstance) {
+            try {
+              activeUnityInstance.SendMessage("PatchNotesPanelUI", "OpenPatchNotesFromBrowser");
+            } catch (e) {}
+          }
+        });
+      }
 
       function unityShowBanner(msg, type) {
         const warningBanner = document.querySelector("#unity-warning");
