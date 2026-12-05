@@ -1,7 +1,5 @@
-const CACHE_NAME = "adina-defense-pwa-v1";
+const CACHE_NAME = "adina-defense-pwa-v2";
 const PRECACHE_URLS = [
-  "./",
-  "./index.html",
   "./manifest.json",
   "./icon-192.svg",
   "./icon-512.svg"
@@ -29,13 +27,21 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // HTML/매니페스트는 네트워크 우선, 정적 빌드 파일은 캐시 우선 + 백그라운드 갱신
+  // Unity WebGL Build/* 파일(해시 파일명)은 Service Worker가 가로채지 않고
+  // 브라우저/UnityCache에 맡겨 구버전 wasm/data 혼합 크래시를 원천 방지합니다.
+  if (url.pathname.includes("/Build/")) {
+    return;
+  }
+
+  // HTML/매니페스트는 항상 네트워크 우선(no-cache)으로 최신 빌드 해시 인덱스를 로드
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("manifest.json")) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" })
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match(req))
@@ -43,6 +49,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // 정적 아이콘 등만 캐시 우선
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
