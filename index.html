@@ -13,6 +13,11 @@
     <meta name="twitter:title" content="AdinaDefense | 루미아 천체 디펜스" />
     <meta name="twitter:description" content="이터널 리턴 아디나 천체 점성술 2D 디펜스 팬게임 — 챌린지 · 30단계 캠페인 · 보스 러시 · 오늘의 점괘" />
     <meta name="twitter:image" content="./og-thumbnail.png" />
+    <meta name="theme-color" content="#0b1024" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./icon-192.svg" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1024'/%3E%3Cpath d='M32 8l6 18 18 6-18 6-6 18-6-18-18-6 18-6z' fill='%23f5d887'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%237b5cff'/%3E%3C/svg%3E" />
     <title>AdinaDefense | 루미아 천체 디펜스</title>
     <style>
@@ -362,6 +367,32 @@
           </div>
 
           <div id="unity-warning"></div>
+
+          <!-- 승리/신기록 유튜브 임베드 오버레이 (전체화면 모드에서도 노출되도록 fullscreen 컨테이너 내부 배치) -->
+          <div id="adina-yt-overlay" role="dialog" aria-modal="true" aria-label="승리 영상 오버레이">
+            <div class="yt-modal-box">
+              <div class="yt-modal-header">
+                <span id="adina-yt-title">ADINA VICTORY!</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <a
+                    id="adina-yt-ext-link"
+                    href="https://youtu.be/X2_1qoY9gZ0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="background:#2b4a78;color:#fff;text-decoration:none;border-radius:6px;padding:7px 12px;font-size:13px;font-weight:700;"
+                  >YouTube에서 보기 ↗</a>
+                  <button id="adina-yt-close" type="button">[닫기]</button>
+                </div>
+              </div>
+              <iframe
+                id="adina-yt-iframe"
+                src="about:blank"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -396,22 +427,6 @@
       </div>
     </div>
 
-    <!-- 승리/신기록 유튜브 임베드 오버레이 -->
-    <div id="adina-yt-overlay" role="dialog" aria-modal="true" aria-label="승리 영상 오버레이">
-      <div class="yt-modal-box">
-        <div class="yt-modal-header">
-          <span id="adina-yt-title">ADINA VICTORY!</span>
-          <button id="adina-yt-close" type="button">[닫기]</button>
-        </div>
-        <iframe
-          id="adina-yt-iframe"
-          src="about:blank"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      </div>
-    </div>
-
     <script>
       const stageWrapper = document.querySelector("#stage-wrapper");
       const canvas = document.querySelector("#unity-canvas");
@@ -426,6 +441,7 @@
       const ytOverlay = document.querySelector("#adina-yt-overlay");
       const ytTitle = document.querySelector("#adina-yt-title");
       const ytIframe = document.querySelector("#adina-yt-iframe");
+      const ytExtLink = document.querySelector("#adina-yt-ext-link");
       const ytCloseBtn = document.querySelector("#adina-yt-close");
 
       let activeUnityInstance = null;
@@ -531,10 +547,13 @@
         show: function (videoId, title) {
           if (!videoId) return;
           ytTitle.textContent = title || "ADINA VICTORY!";
+          if (ytExtLink) {
+            ytExtLink.href = "https://youtu.be/" + encodeURIComponent(videoId);
+          }
           ytIframe.src =
             "https://www.youtube.com/embed/" +
             encodeURIComponent(videoId) +
-            "?autoplay=1&rel=0";
+            "?autoplay=1&playsinline=1&rel=0";
           ytOverlay.classList.add("visible");
         },
         hide: function () {
@@ -631,6 +650,13 @@
       };
 
       document.body.appendChild(script);
+
+      // 7) PWA Service Worker 등록 (오프라인 정적 캐시 및 앱 설치 지원)
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
     </script>
   </body>
 </html>

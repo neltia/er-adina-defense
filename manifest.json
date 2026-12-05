@@ -1,0 +1,25 @@
+{
+  "name": "AdinaDefense | 루미아 천체 디펜스",
+  "short_name": "AdinaDefense",
+  "description": "해·달·별 천체 배열과 컨정션으로 루미아 섬을 지키는 아디나 2D 디펜스 팬게임",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#060914",
+  "theme_color": "#0b1024",
+  "icons": [
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
