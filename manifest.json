@@ -1,7 +1,7 @@
 {
-  "name": "AdinaDefense | 루미아 천체 디펜스",
-  "short_name": "AdinaDefense",
-  "description": "해·달·별 천체 배열과 컨정션으로 루미아 섬을 지키는 아디나 2D 디펜스 팬게임",
+  "name": "아디나 디펜스 | 루미아 천체 디펜스",
+  "short_name": "아디나 디펜스",
+  "description": "이터널 리턴 아디나를 주인공으로 한 5레인 천체 점성술 2D 디펜스 팬게임",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://neltia.github.io/er-adina-defense/sitemap.xml
