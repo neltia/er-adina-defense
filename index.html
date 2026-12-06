@@ -577,7 +577,7 @@
         }
       });
 
-      // 5) 유튜브 전체화면 오버레이 DOM 브리지 (재생 종료 감지 후 5초 자동 닫힘)
+      // 5) 유튜브 전체화면 오버레이 DOM 브리지 (재생 종료 감지 후 2초 자동 닫힘)
       let ytAutoCloseTimer = null;
       let ytCountdownInterval = null;
       let ytHandshakeInterval = null;
@@ -597,7 +597,7 @@
 
       function startYtAutoCloseCountdown(seconds) {
         if (ytAutoCloseTimer) return;
-        let remain = Math.max(1, Math.round(seconds || 5));
+        let remain = Math.max(1, Math.round(seconds || 2));
         if (ytCountdown) {
           ytCountdown.textContent = remain + "초 뒤 자동 닫힘";
           ytCountdown.classList.add("visible");
@@ -646,9 +646,9 @@
           payload.event === "onStateChange"
             ? payload.info
             : (payload.info && typeof payload.info.playerState === "number" ? payload.info.playerState : null);
-        // YouTube PlayerState.ENDED === 0 -> 5초 뒤 자동 닫힘
+        // YouTube PlayerState.ENDED === 0 -> 2초 뒤 자동 닫힘
         if (state === 0) {
-          startYtAutoCloseCountdown(5);
+          startYtAutoCloseCountdown(2);
         } else if (state === 1 && ytAutoCloseTimer) {
           // 사용자가 다시 재생 버튼을 눌렀을 경우 자동 닫힘 카운트다운 취소
           clearTimeout(ytAutoCloseTimer);
@@ -692,10 +692,10 @@
             }).catch(() => {});
           }
 
-          // YouTube postMessage가 차단된 환경 대비 안전 폴백 (영상 길이 ~7초 + 여유 후 5초 카운트다운)
+          // YouTube postMessage가 차단된 환경 대비 안전 폴백 (영상 길이 ~7초 + 여유 후 2초 카운트다운)
           ytFallbackTimer = setTimeout(() => {
             if (ytOverlay.classList.contains("visible")) {
-              startYtAutoCloseCountdown(5);
+              startYtAutoCloseCountdown(2);
             }
           }, 9500);
         },
@@ -751,12 +751,12 @@
       }
 
       const buildUrl = "Build";
-      const loaderUrl = buildUrl + "/3f26c051feb1e1eaae5539c49eea111c.loader.js";
+      const loaderUrl = buildUrl + "/9834efca7f13f8c2c6db473f1a2db67c.loader.js";
       const config = {
         arguments: [],
-        dataUrl: buildUrl + "/505e7d3032df5a7824823a254093994f.data.unityweb",
-        frameworkUrl: buildUrl + "/13e70e6c0fd1db98f7de77c2c3bbfdc1.framework.js.unityweb",
-        codeUrl: buildUrl + "/70cfe01e925744a6a3a2bb2e00c2a551.wasm.unityweb",
+        dataUrl: buildUrl + "/32a7ea1c948b384f86d116d0461747bc.data.unityweb",
+        frameworkUrl: buildUrl + "/5adc274643cb5a1b29a2c9deff17a0da.framework.js.unityweb",
+        codeUrl: buildUrl + "/a5dd63217cfea2f80c35892bd7a77e61.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         fullscreenElementID: "unity-fullscreen-container",
         companyName: "DefaultCompany",
