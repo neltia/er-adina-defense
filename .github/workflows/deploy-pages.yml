@@ -32,6 +32,11 @@ jobs:
           mkdir -p _site
           cp index.html _site/
           cp -r Build _site/
+          for f in manifest.json sw.js robots.txt sitemap.xml og-thumbnail.jpg icon-192.svg icon-512.svg google*.html; do
+            if [ -f "$f" ]; then
+              cp "$f" _site/
+            fi
+          done
           touch _site/.nojekyll
           ls -lh _site _site/Build
 
